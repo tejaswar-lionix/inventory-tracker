@@ -21,6 +21,7 @@ python3 -c "from inventory import *; i=add_product([], 'A1', 'Keyboard', 5, 2); 
 - CSV export with export_csv(inventory, path)
 - Look up and remove products with find_product(inventory, sku) and remove_product(inventory, sku)
 - Search by SKU or name with search(inventory, query)
+- Update product fields with update_product(inventory, sku, ...)
 
 ## Tests
 
