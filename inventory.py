@@ -46,6 +46,27 @@ def adjust(inventory, sku, delta):
     raise KeyError(f"unknown sku: {sku}")
 
 
+def update_product(inventory, sku, name=None, quantity=None, reorder_level=None):
+    """Update the provided fields on an existing product."""
+    product = find_product(inventory, sku)
+    if product is None:
+        raise KeyError(f"unknown sku: {sku}")
+    if name is not None:
+        cleaned = name.strip()
+        if not cleaned:
+            raise ValueError("name must not be empty")
+        product["name"] = cleaned
+    if quantity is not None:
+        if not isinstance(quantity, int) or quantity < 0:
+            raise ValueError("quantity must be a non-negative int")
+        product["quantity"] = quantity
+    if reorder_level is not None:
+        if not isinstance(reorder_level, int) or reorder_level < 0:
+            raise ValueError("reorder_level must be a non-negative int")
+        product["reorder_level"] = reorder_level
+    return product
+
+
 def find_product(inventory, sku):
     for product in inventory:
         if product["sku"] == sku:
