@@ -210,5 +210,81 @@ class StockSummaryTests(unittest.TestCase):
         )
 
 
+class UpdateProductTests(unittest.TestCase):
+    def setUp(self):
+        self.inventory = []
+        add_product(self.inventory, "A1", "Keyboard", 5, 2)
+        add_product(self.inventory, "B2", "Mouse", 1, 3)
+
+    def test_update_name(self):
+        from inventory import update_product
+
+        product = update_product(self.inventory, "A1", name="  Mechanical Keyboard  ")
+        self.assertEqual(product["name"], "Mechanical Keyboard")
+        self.assertEqual(product["quantity"], 5)
+        self.assertEqual(product["reorder_level"], 2)
+
+    def test_update_quantity(self):
+        from inventory import update_product
+
+        product = update_product(self.inventory, "A1", quantity=8)
+        self.assertEqual(product["quantity"], 8)
+        self.assertEqual(product["name"], "Keyboard")
+
+    def test_update_reorder_level(self):
+        from inventory import update_product
+
+        product = update_product(self.inventory, "A1", reorder_level=4)
+        self.assertEqual(product["reorder_level"], 4)
+
+    def test_combined_update(self):
+        from inventory import update_product
+
+        product = update_product(
+            self.inventory,
+            "B2",
+            name="Wireless Mouse",
+            quantity=10,
+            reorder_level=5,
+        )
+        self.assertEqual(
+            product,
+            {
+                "sku": "B2",
+                "name": "Wireless Mouse",
+                "quantity": 10,
+                "reorder_level": 5,
+            },
+        )
+
+    def test_empty_name_raises(self):
+        from inventory import update_product
+
+        with self.assertRaises(ValueError):
+            update_product(self.inventory, "A1", name="   ")
+
+    def test_negative_numbers_raise(self):
+        from inventory import update_product
+
+        with self.assertRaises(ValueError):
+            update_product(self.inventory, "A1", quantity=-1)
+        with self.assertRaises(ValueError):
+            update_product(self.inventory, "A1", reorder_level=-1)
+
+    def test_non_int_numbers_raise(self):
+        from inventory import update_product
+
+        with self.assertRaises(ValueError):
+            update_product(self.inventory, "A1", quantity="3")
+        with self.assertRaises(ValueError):
+            update_product(self.inventory, "A1", reorder_level=1.5)
+
+    def test_unknown_sku_raises(self):
+        from inventory import update_product
+
+        with self.assertRaises(KeyError):
+            update_product(self.inventory, "ZZ", quantity=1)
+
+
 if __name__ == "__main__":
     unittest.main()
